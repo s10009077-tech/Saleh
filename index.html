@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>مولّد الباركود | QR Code</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c27;
+    --accent: #7c5cfc;
+    --accent2: #c084fc;
+    --glow: rgba(124, 92, 252, 0.4);
+    --text: #f0eeff;
+    --muted: #8884aa;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Tajawal', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 40px;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(124,92,252,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,92,252,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 36px;
+    animation: fadeDown 0.7s ease both;
+  }
+
+  .logo-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    box-shadow: 0 0 40px var(--glow);
+  }
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #fff 30%, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.5px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-top: 6px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid rgba(124,92,252,0.2);
+    border-radius: 24px;
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    animation: fadeUp 0.7s ease 0.1s both;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    background: var(--surface2);
+    padding: 6px;
+    border-radius: 14px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .tab.active {
+    background: linear-gradient(135deg, var(--accent), #5b3fd4);
+    color: #fff;
+    box-shadow: 0 4px 16px var(--glow);
+  }
+
+  label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  input, textarea, select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1.5px solid rgba(124,92,252,0.15);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    margin-bottom: 16px;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124,92,252,0.2);
+  }
+
+  textarea { resize: vertical; min-height: 90px; }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .color-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .color-group {
+    flex: 1;
+  }
+
+  input[type="color"] {
+    padding: 4px;
+    height: 48px;
+    cursor: pointer;
+    margin-bottom: 0;
+  }
+
+  .generate-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--accent), #5b3fd4);
+    border: none;
+    border-radius: 14px;
+    color: #fff;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 32px var(--glow);
+    transition: transform 0.15s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .generate-btn:active { transform: scale(0.97); }
+  .generate-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.1) 0%, transparent 60%);
+  }
+
+  /* QR Result */
+  .result {
+    margin-top: 24px;
+    display: none;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .result.show { display: block; }
+
+  .qr-wrapper {
+    background: #fff;
+    border-radius: 20px;
+    padding: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 16px;
+    box-shadow: 0 0 60px rgba(124,92,252,0.25);
+    position: relative;
+  }
+
+  .qr-wrapper::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    z-index: -1;
+  }
+
+  #qrcode {
+    display: flex;
+    justify-content: center;
+  }
+
+  #qrcode canvas, #qrcode img {
+    border-radius: 8px;
+    max-width: 100% !important;
+  }
+
+  .action-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .btn-secondary {
+    padding: 14px;
+    border: 1.5px solid rgba(124,92,252,0.4);
+    background: transparent;
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .btn-secondary:hover { background: rgba(124,92,252,0.1); border-color: var(--accent); }
+
+  .btn-download {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    border: none;
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(34,197,94,0.3);
+  }
+
+  .btn-download:hover { background: linear-gradient(135deg, #16a34a, #15803d); }
+
+  .input-panel { display: none; }
+  .input-panel.active { display: block; }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .size-hint {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">⬛</div>
+  <h1>مولّد الباركود</h1>
+  <p class="subtitle">أنشئ QR Code في ثوانٍ</p>
+</header>
+
+<div class="card">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('link')">🔗 رابط</button>
+    <button class="tab" onclick="switchTab('text')">📝 نص</button>
+    <button class="tab" onclick="switchTab('contact')">👤 جهة اتصال</button>
+    <button class="tab" onclick="switchTab('wifi')">📶 واي فاي</button>
+  </div>
+
+  <!-- رابط -->
+  <div class="input-panel active" id="panel-link">
+    <label>الرابط</label>
+    <input type="url" id="input-link" placeholder="https://example.com" dir="ltr">
+  </div>
+
+  <!-- نص -->
+  <div class="input-panel" id="panel-text">
+    <label>النص</label>
+    <textarea id="input-text" placeholder="اكتب أي نص هنا..."></textarea>
+  </div>
+
+  <!-- جهة اتصال -->
+  <div class="input-panel" id="panel-contact">
+    <label>الاسم</label>
+    <input type="text" id="contact-name" placeholder="محمد العمري">
+    <label>رقم الجوال</label>
+    <input type="tel" id="contact-phone" placeholder="+966501234567" dir="ltr">
+    <label>البريد الإلكتروني</label>
+    <input type="email" id="contact-email" placeholder="email@example.com" dir="ltr">
+  </div>
+
+  <!-- واي فاي -->
+  <div class="input-panel" id="panel-wifi">
+    <label>اسم الشبكة (SSID)</label>
+    <input type="text" id="wifi-ssid" placeholder="MyWiFi" dir="ltr">
+    <label>كلمة المرور</label>
+    <input type="password" id="wifi-pass" placeholder="كلمة المرور" dir="ltr">
+    <label>نوع التشفير</label>
+    <select id="wifi-type">
+      <option value="WPA">WPA / WPA2</option>
+      <option value="WEP">WEP</option>
+      <option value="">بدون كلمة مرور</option>
+    </select>
+  </div>
+
+  <!-- الإعدادات -->
+  <div class="row">
+    <div>
+      <label>حجم الباركود</label>
+      <select id="qr-size">
+        <option value="200">صغير - 200px</option>
+        <option value="300" selected>متوسط - 300px</option>
+        <option value="400">كبير - 400px</option>
+      </select>
+    </div>
+    <div>
+      <label>مستوى التصحيح</label>
+      <select id="qr-ec">
+        <option value="L">منخفض - L</option>
+        <option value="M" selected>متوسط - M</option>
+        <option value="H">عالي - H</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="color-row">
+    <div class="color-group">
+      <label>لون الباركود</label>
+      <input type="color" id="qr-dark" value="#000000">
+    </div>
+    <div class="color-group">
+      <label>لون الخلفية</label>
+      <input type="color" id="qr-light" value="#ffffff">
+    </div>
+  </div>
+
+  <button class="generate-btn" onclick="generateQR()">✨ توليد الباركود</button>
+
+  <div class="result" id="result">
+    <div class="qr-wrapper">
+      <div id="qrcode"></div>
+    </div>
+    <p class="size-hint">امسح الباركود بكاميرا جوالك 📱</p>
+    <div class="action-btns" style="margin-top: 12px;">
+      <button class="btn-secondary btn-download" onclick="downloadQR()">⬇️ تحميل</button>
+      <button class="btn-secondary" onclick="copyQR()">📋 نسخ النص</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentTab = 'link';
+  let qrInstance = null;
+  let currentText = '';
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab').forEach((t, i) => {
+      t.classList.toggle('active', ['link','text','contact','wifi'][i] === tab);
+    });
+    document.querySelectorAll('.input-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + tab).classList.add('active');
+  }
+
+  function getData() {
+    switch(currentTab) {
+      case 'link':
+        return document.getElementById('input-link').value.trim() || 'https://example.com';
+      case 'text':
+        return document.getElementById('input-text').value.trim() || 'نص تجريبي';
+      case 'contact':
+        const n = document.getElementById('contact-name').value;
+        const p = document.getElementById('contact-phone').value;
+        const e = document.getElementById('contact-email').value;
+        return `BEGIN:VCARD\nVERSION:3.0\nFN:${n}\nTEL:${p}\nEMAIL:${e}\nEND:VCARD`;
+      case 'wifi':
+        const ssid = document.getElementById('wifi-ssid').value;
+        const pass = document.getElementById('wifi-pass').value;
+        const type = document.getElementById('wifi-type').value;
+        return `WIFI:T:${type};S:${ssid};P:${pass};;`;
+    }
+  }
+
+  function generateQR() {
+    const data = getData();
+    currentText = data;
+    const size = parseInt(document.getElementById('qr-size').value);
+    const ecLevel = document.getElementById('qr-ec').value;
+    const dark = document.getElementById('qr-dark').value;
+    const light = document.getElementById('qr-light').value;
+
+    const container = document.getElementById('qrcode');
+    container.innerHTML = '';
+
+    qrInstance = new QRCode(container, {
+      text: data,
+      width: size,
+      height: size,
+      colorDark: dark,
+      colorLight: light,
+      correctLevel: QRCode.CorrectLevel[ecLevel]
+    });
+
+    const result = document.getElementById('result');
+    result.classList.add('show');
+    result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function downloadQR() {
+    const canvas = document.querySelector('#qrcode canvas');
+    if (!canvas) { alert('ولّد الباركود أولاً'); return; }
+    const link = document.createElement('a');
+    link.download = 'qrcode.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }
+
+  function copyQR() {
+    if (!currentText) { alert('ولّد الباركود أولاً'); return; }
+    navigator.clipboard.writeText(currentText).then(() => {
+      alert('✅ تم نسخ النص!');
+    });
+  }
+</script>
+</body>
+</html>
